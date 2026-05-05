@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cartoon Ladki World</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+        :root {
+            --pink: #ff00cc;
+            --cyan: #00ffcc;
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: white;
+            height: 100vh;
+            position: relative;
+        }
+
+        .background {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, white, var(--pink));
+            box-shadow: 0 0 30px var(--pink);
+            animation: floatParticle linear infinite;
+        }
+
+        @keyframes floatParticle {
+            0% { transform: translateY(100vh) scale(1); opacity: 0.9; }
+            100% { transform: translateY(-100vh) scale(0.4); opacity: 0; }
+        }
+
+        .gradient-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(45deg, rgba(255,0,204,0.2), rgba(0,255,204,0.15));
+            animation: shimmer 12s ease infinite alternate;
+        }
+
+        @keyframes shimmer { 0%{opacity:0.6} 100%{opacity:1} }
+
+        .screen { 
+            position: absolute; 
+            inset: 0; 
+            display: none; 
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+        .active { display: flex; }
+
+        /* Name Screen */
+        .title {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #ff00cc, #00ffcc, #ffff00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 40px rgba(255,0,204,0.6);
+            margin-bottom: 2rem;
+        }
+
+        input, button {
+            width: 90%;
+            max-width: 340px;
+            padding: 18px 24px;
+            margin: 10px 0;
+            border-radius: 50px;
+            font-size: 1.2rem;
+        }
+
+        input {
+            background: rgba(255,255,255,0.12);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            text-align: center;
+        }
+
+        button {
+            background: linear-gradient(90deg, var(--pink), var(--cyan));
+            border: none;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(255,0,204,0.5);
+            transition: 0.3s;
+        }
+        button:hover { transform: scale(1.05); }
+
+        /* Password Popup */
+        .popup {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(20,20,45,0.97);
+            backdrop-filter: blur(20px);
+            border: 3px solid var(--pink);
+            border-radius: 28px;
+            padding: 35px 40px;
+            width: 92%;
+            max-width: 380px;
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 25px 70px rgba(0,0,0,0.7);
+        }
+        .popup.active { display: flex; }
+
+        .timer { color: #ffcc00; font-weight: 600; margin: 15px 0; }
+
+        /* Welcome & Dashboard */
+        .nav {
+            display: flex;
+            background: rgba(0,0,0,0.4);
+            border-radius: 50px;
+            padding: 8px;
+            margin: 20px 0;
+        }
+        .nav button {
+            padding: 12px 20px;
+            margin: 0 5px;
+            border-radius: 50px;
+            background: transparent;
+            font-size: 1rem;
+        }
+        .nav button.active {
+            background: linear-gradient(90deg, var(--pink), var(--cyan));
+        }
+
+        .cartoon-girl {
+            width: 180px;
+            height: 220px;
+            background: url('https://i.imgur.com/2zXzXzX.png') center/cover; /* Replace with better cartoon girl image if needed */
+            border-radius: 30% 30% 40% 40%;
+            box-shadow: 0 0 40px var(--cyan);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%,100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            padding: 20px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .card {
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(255,0,204,0.3);
+            transition: 0.4s;
+        }
+        .card:hover { transform: scale(1.08); }
+
+        footer {
+            position: fixed;
+            bottom: 15px;
+            font-size: 0.9rem;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="background">
+        <div class="gradient-overlay"></div>
+    </div>
+
+    <!-- Name Screen -->
+    <div id="nameScreen" class="screen active">
+        <h1 class="title">Cartoon Ladki World</h1>
+        <input type="text" id="nameInput" placeholder="Enter your name 💖" maxlength="25">
+        <button onclick="proceedToPassword()">Continue ✨</button>
+    </div>
+
+    <!-- Password Popup -->
+    <div id="passwordPopup" class="popup">
+        <h2>🔒 Enter Password</h2>
+        <input type="password" id="passwordInput" placeholder="Password">
+        <div class="timer">Time left: <span id="timer">30</span>s</div>
+        <div id="errorMsg" style="color:#ff6666; margin:10px 0; min-height:24px;"></div>
+        <button onclick="checkPassword()">Unlock</button>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="dashboardScreen" class="screen" style="flex-direction:column; padding-top:60px;">
+        <div style="text-align:center; margin-bottom:20px;">
+            <div class="cartoon-girl"></div>
+            <h1 id="welcomeText" style="margin:15px 0; font-size:2.2rem;"></h1>
+        </div>
+
+        <div class="nav">
+            <button onclick="switchTab(0)" class="active" id="tab0">Home</button>
+            <button onclick="switchTab(1)" id="tab1">Gallery</button>
+            <button onclick="switchTab(2)" id="tab2">Fun Zone</button>
+        </div>
+
+        <!-- Home Tab -->
+        <div id="tabContent0" class="tab-content active">
+            <p style="text-align:center; font-size:1.3rem; margin:20px;">Welcome to your magical cartoon world 💕</p>
+            <button onclick="toggleMusic()" style="margin:20px auto; width:220px;">
+                🎵 Play / Pause Music
+            </button>
+        </div>
+
+        <!-- Gallery Tab -->
+        <div id="tabContent1" class="tab-content" style="display:none; width:100%;">
+            <div class="gallery">
+                <div class="card"><img src="https://picsum.photos/id/1015/300/300" style="width:100%;"></div>
+                <div class="card"><img src="https://picsum.photos/id/64/300/300" style="width:100%;"></div>
+                <div class="card"><img src="https://picsum.photos/id/201/300/300" style="width:100%;"></div>
+                <div class="card"><img src="https://picsum.photos/id/251/300/300" style="width:100%;"></div>
+            </div>
+        </div>
+
+        <!-- Fun Zone -->
+        <div id="tabContent2" class="tab-content" style="display:none; text-align:center; padding:20px;">
+            <h3 id="quote">Loading fun fact...</h3>
+            <button onclick="newQuote()" style="margin-top:30px;">New Quote ✨</button>
+        </div>
+
+        <footer>Cartoon Inc. © 2026</footer>
+    </div>
+
+    <script>
+        // Particles
+        function createParticles() {
+            const bg = document.querySelector('.background');
+            for (let i = 0; i < 90; i++) {
+                const p = document.createElement('div');
+                p.classList.add('particle');
+                const size = Math.random() * 16 + 7;
+                p.style.width = p.style.height = `${size}px`;
+                p.style.left = `${Math.random()*100}vw`;
+                p.style.animationDuration = `${Math.random()*18 + 14}s`;
+                p.style.animationDelay = `-${Math.random()*30}s`;
+                p.style.opacity = Math.random() * 0.8 + 0.4;
+                bg.appendChild(p);
+            }
+        }
+
+        let currentName = "";
+        let audio;
+
+        function proceedToPassword() {
+            const name = document.getElementById('nameInput').value.trim();
+            if (!name) return alert("Please enter your name!");
+            currentName = name;
+            document.getElementById('passwordPopup').classList.add('active');
+            startTimer();
+        }
+
+        let timeLeft = 30;
+        let timerInterval;
+        function startTimer() {
+            timeLeft = 30;
+            clearInterval(timerInterval);
+            document.getElementById('timer').textContent = timeLeft;
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').textContent = timeLeft;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    document.getElementById('passwordPopup').classList.remove('active');
+                    alert("⏰ Time's up!");
+                }
+            }, 1000);
+        }
+
+        function checkPassword() {
+            const pass = document.getElementById('passwordInput').value.trim();
+            if (pass === "Cartoon7") {
+                clearInterval(timerInterval);
+                document.getElementById('passwordPopup').classList.remove('active');
+                document.getElementById('welcomeText').innerHTML = `Hi ${currentName}!<br>Welcome to Cartoon Ladki World 💖`;
+                document.getElementById('nameScreen').classList.remove('active');
+                document.getElementById('dashboardScreen').classList.add('active');
+                launchConfetti();
+            } else {
+                document.getElementById('errorMsg').textContent = "❌ Wrong Password";
+            }
+        }
+
+        function launchConfetti() {
+            for (let i = 0; i < 80; i++) {
+                setTimeout(() => {
+                    const conf = document.createElement('div');
+                    conf.textContent = ['💖','✨','🌸','🦋'][Math.floor(Math.random()*4)];
+                    conf.style.position = 'fixed';
+                    conf.style.left = Math.random()*100 + 'vw';
+                    conf.style.top = '-50px';
+                    conf.style.fontSize = '2rem';
+                    conf.style.zIndex = '9999';
+                    conf.style.transition = 'all 4s';
+                    document.body.appendChild(conf);
+                    setTimeout(() => {
+                        conf.style.transform = `translateY(\( {window.innerHeight + 100}px) rotate( \){Math.random()*800}deg)`;
+                        conf.style.opacity = '0';
+                    }, 100);
+                    setTimeout(() => conf.remove(), 5000);
+                }, i * 8);
+            }
+        }
+
+        // Tab System
+        function switchTab(n) {
+            document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+            document.getElementById('tabContent' + n).style.display = 'block';
+            
+            document.querySelectorAll('.nav button').forEach((btn, i) => {
+                btn.classList.toggle('active', i === n);
+            });
+        }
+
+        // Quotes
+        const quotes = [
+            "Every girl has her own sparkle ✨",
+            "Be the cartoon in a world full of filters 💕",
+            "Dream big, sparkle more, shine bright!",
+            "You are somebody's cartoon crush 💖",
+            "Stay cute, stay kind, stay cartoonish!"
+        ];
+
+        function newQuote() {
+            const quoteEl = document.getElementById('quote');
+            quoteEl.style.opacity = 0;
+            setTimeout(() => {
+                quoteEl.textContent = quotes[Math.floor(Math.random()*quotes.length)];
+                quoteEl.style.opacity = 1;
+            }, 300);
+        }
+
+        function toggleMusic() {
+            if (!audio) {
+                audio = new Audio('https://assets.mixkit.co/sfx/preview/296/296-preview.mp3'); // soft dreamy music
+                audio.loop = true;
+            }
+            audio.paused ? audio.play() : audio.pause();
+        }
+
+        window.onload = () => {
+            createParticles();
+            newQuote();
+            
+            // Enter key support
+            document.getElementById('passwordInput').addEventListener('keypress', e => {
+                if (e.key === "Enter") checkPassword();
+            });
+        };
+    </script>
+</body>
+</html>
